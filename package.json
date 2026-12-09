@@ -1,6 +1,6 @@
 {
   "name": "faultwire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Deterministic fault-injection & chaos proxy for LLM HTTP/SSE APIs and MCP stdio servers — zero runtime dependencies.",
   "type": "module",
   "license": "MIT",
