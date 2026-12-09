@@ -134,6 +134,90 @@ async function forwardToUpstream(
 }
 
 /**
+ * Forward a request to a live upstream, emit the first `dropAfterChunks` real
+ * SSE frames (or NDJSON lines), then abort upstream and destroy the client TCP socket.
+ */
+async function forwardAndDropUpstreamStream(
+  upstreamBase: string,
+  req: http.IncomingMessage,
+  body: Buffer,
+  res: http.ServerResponse,
+  dropAfterChunks: number,
+  chunkDelayMs = 0,
+): Promise<number> {
+  const targetUrl = new URL(req.url ?? "/", upstreamBase);
+  const forwardHeaders: Record<string, string> = {};
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (HOP_BY_HOP.has(k.toLowerCase()) || v === undefined) continue;
+    forwardHeaders[k] = Array.isArray(v) ? v.join(", ") : v;
+  }
+
+  const controller = new AbortController();
+  const upstreamRes = await fetch(targetUrl, {
+    method: req.method ?? "POST",
+    headers: forwardHeaders,
+    body: req.method === "GET" || req.method === "HEAD" ? undefined : new Uint8Array(body),
+    signal: controller.signal,
+  });
+
+  const outHeaders: Record<string, string> = {};
+  upstreamRes.headers.forEach((value, key) => {
+    if (!HOP_BY_HOP.has(key.toLowerCase()) && key.toLowerCase() !== "content-encoding") {
+      outHeaders[key] = value;
+    }
+  });
+  outHeaders["x-faultwire-injected"] = "true";
+  res.writeHead(upstreamRes.status, {
+    "Transfer-Encoding": "chunked",
+    ...outHeaders,
+  });
+
+  if (!upstreamRes.body) {
+    res.socket?.destroy();
+    return upstreamRes.status;
+  }
+
+  const contentType = (upstreamRes.headers.get("content-type") ?? "").toLowerCase();
+  const delimiter = contentType.includes("event-stream") ? "\n\n" : "\n";
+  const reader = upstreamRes.body.getReader();
+  const decoder = new TextDecoder();
+
+  let buffer = "";
+  let framesSent = 0;
+
+  try {
+    while (framesSent < dropAfterChunks) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let sepIdx = buffer.indexOf(delimiter);
+      while (sepIdx !== -1 && framesSent < dropAfterChunks) {
+        const frame = buffer.slice(0, sepIdx + delimiter.length);
+        buffer = buffer.slice(sepIdx + delimiter.length);
+        if (chunkDelayMs > 0) await sleep(chunkDelayMs);
+        if (res.writableEnded || res.destroyed) break;
+        res.write(frame);
+        framesSent += 1;
+        sepIdx = buffer.indexOf(delimiter);
+      }
+    }
+
+    // If the upstream response wasn't framed (e.g. plain JSON), flush partial bytes before dropping
+    if (framesSent === 0 && buffer.length > 0 && !res.destroyed) {
+      res.write(buffer.slice(0, Math.max(1, Math.floor(buffer.length / 2))));
+    }
+  } finally {
+    controller.abort();
+    await reader.cancel().catch(() => {});
+    await sleep(15);
+    res.socket?.destroy();
+  }
+
+  return upstreamRes.status;
+}
+
+/**
  * Start a local HTTP/SSE fault-injection proxy for LLM APIs.
  * Exposes `GET /_faultwire/stats` and `POST /_faultwire/reset` for CI assertions.
  */
@@ -221,6 +305,7 @@ export async function startFaultProxy(options: FaultProxyOptions): Promise<Runni
         streaming,
         model,
         requestNumber: reqNum,
+        offline,
         config: options.scenarioConfig ?? {},
       });
 
@@ -235,6 +320,29 @@ export async function startFaultProxy(options: FaultProxyOptions): Promise<Runni
       } else if (action.type === "stream") {
         status = action.plan.status;
         await writeStreamPlan(res, action.plan, action.initialDelayMs ?? 0);
+      } else if (action.type === "upstream_stream_drop") {
+        try {
+          status = await forwardAndDropUpstreamStream(
+            upstream,
+            req,
+            bodyBuf,
+            res,
+            action.dropAfterChunks,
+            action.chunkDelayMs ?? 0,
+          );
+        } catch (err) {
+          status = 502;
+          if (!res.headersSent && !res.destroyed) {
+            res.writeHead(502, { "Content-Type": "application/json" });
+            res.end(
+              JSON.stringify({
+                error: {
+                  message: `Upstream stream drop failed: ${err instanceof Error ? err.message : String(err)}`,
+                },
+              }),
+            );
+          }
+        }
       } else {
         if (action.delayMs && action.delayMs > 0) {
           await sleep(action.delayMs);

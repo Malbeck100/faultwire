@@ -185,4 +185,61 @@ describe("HTTP/SSE fault-injection proxy", () => {
       await new Promise<void>((resolve) => upstream.close(() => resolve()));
     }
   });
+
+  it("intercepts a live upstream SSE stream mid-flight and drops TCP after N real frames", async () => {
+    const upstream = http.createServer(async (_req, res) => {
+      res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8" });
+      for (let i = 1; i <= 6; i++) {
+        if (res.destroyed) break;
+        res.write(`data: {"chunk":"real-upstream-${i}"}\n\n`);
+        await new Promise((r) => setTimeout(r, 15));
+      }
+      if (!res.destroyed) {
+        res.write("data: [DONE]\n\n");
+        res.end();
+      }
+    });
+    await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
+    const upstreamPort = (upstream.address() as { port: number }).port;
+
+    const proxy = await startFaultProxy({
+      provider: "openai",
+      scenario: "sse-drop-mid-stream",
+      port: 0,
+      offline: false,
+      upstream: `http://127.0.0.1:${upstreamPort}`,
+      scenarioConfig: { dropAfterChunks: 2 },
+    });
+
+    try {
+      let received = "";
+      let sawError = false;
+      try {
+        const res = await fetch(`${proxy.url}/v1/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "gpt-4o", stream: true }),
+        });
+        assert.equal(res.status, 200);
+        assert.equal(res.headers.get("x-faultwire-injected"), "true");
+        const reader = res.body!.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          received += decoder.decode(value, { stream: true });
+        }
+      } catch {
+        sawError = true;
+      }
+
+      assert.ok(received.includes("real-upstream-1"), "Expected real upstream frame 1");
+      assert.ok(received.includes("real-upstream-2"), "Expected real upstream frame 2");
+      assert.ok(!received.includes("real-upstream-5"), "Expected stream to stop before frame 5");
+      assert.ok(sawError || !received.includes("[DONE]"), "Expected premature termination without [DONE]");
+    } finally {
+      await proxy.close();
+      await new Promise<void>((resolve) => upstream.close(() => resolve()));
+    }
+  });
 });

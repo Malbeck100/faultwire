@@ -7,6 +7,18 @@ export const sseDropMidStreamScenario: FaultScenario = {
   description:
     "Streams the first N valid SSE/NDJSON chunks, then abruptly destroys the TCP socket mid-generation.",
   execute(ctx) {
+    const dropAfter = Math.max(1, ctx.config.dropAfterChunks ?? 3);
+
+    // In live upstream mode, intercept the real upstream SSE/NDJSON stream mid-flight!
+    if (ctx.offline === false) {
+      return {
+        type: "upstream_stream_drop",
+        dropAfterChunks: dropAfter,
+        chunkDelayMs: ctx.config.chunkDelayMs ?? 0,
+        summary: `Live upstream stream truncated + TCP socket reset after ${dropAfter} frames`,
+      };
+    }
+
     const full = ctx.provider.buildMockStream(ctx.model, [
       "Thinking ",
       "through ",
@@ -15,7 +27,7 @@ export const sseDropMidStreamScenario: FaultScenario = {
       "before ",
       "disconnecting...",
     ]);
-    const keep = Math.max(1, Math.min(ctx.config.dropAfterChunks ?? 3, full.chunks.length - 1));
+    const keep = Math.max(1, Math.min(dropAfter, full.chunks.length - 1));
     return {
       type: "stream",
       plan: {

@@ -7,7 +7,7 @@ import { getScenario, listScenarios } from "./scenarios/index.js";
 import type { McpFaultScenarioId } from "./types.js";
 import { ansi, padRight } from "./ui.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 function printHelp(): void {
   console.log(`

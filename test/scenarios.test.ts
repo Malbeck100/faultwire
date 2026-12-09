@@ -36,7 +36,9 @@ describe("Scenario registry & universal contract", () => {
             config: { delayMs: 25, retryAfterSeconds: 2 },
           });
           assert.ok(action.summary.length > 0);
-          assert.ok(["response", "stream", "drop_connection"].includes(action.type));
+          assert.ok(
+            ["response", "stream", "upstream_stream_drop", "drop_connection"].includes(action.type),
+          );
         }
       }
     });

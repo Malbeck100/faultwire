@@ -75,6 +75,8 @@ export interface ScenarioContext {
   model: string;
   /** 1-based counter of total requests received by the proxy */
   requestNumber: number;
+  /** True when the proxy is running in offline mock mode (false = live upstream forwarding) */
+  offline?: boolean;
   /** Scenario configuration flags */
   config: ScenarioConfig;
 }
@@ -90,6 +92,12 @@ export interface ScenarioConfig {
 export type FaultAction =
   | { type: "response"; payload: HttpPayload; delayMs?: number; summary: string }
   | { type: "stream"; plan: StreamPlan; initialDelayMs?: number; summary: string }
+  | {
+      type: "upstream_stream_drop";
+      dropAfterChunks: number;
+      chunkDelayMs?: number;
+      summary: string;
+    }
   | { type: "drop_connection"; delayMs?: number; summary: string };
 
 export interface FaultScenario {
