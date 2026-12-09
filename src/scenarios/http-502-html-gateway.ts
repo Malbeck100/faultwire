@@ -25,6 +25,7 @@ export const http502HtmlGatewayScenario: FaultScenario = {
         headers: {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "no-store",
+          "x-faultwire-injected": "true",
         },
         body: HTML_502_BODY,
       },

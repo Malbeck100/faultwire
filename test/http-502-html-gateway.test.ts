@@ -32,6 +32,7 @@ describe("http-502-html-gateway scenario", () => {
         assert.equal(action.type, "response");
         assert.equal(action.payload.status, 502);
         assert.match(action.payload.headers["content-type"] ?? "", /^text\/html/i);
+        assert.equal(action.payload.headers["x-faultwire-injected"], "true");
         assert.match(action.payload.body, /<html/i);
         assert.match(action.payload.body, /502 Bad Gateway/);
         assert.throws(() => JSON.parse(action.payload.body), SyntaxError);
