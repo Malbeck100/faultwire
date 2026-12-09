@@ -1,0 +1,19 @@
+name: New Fault Scenario
+description: Request or claim a new deterministic LLM or MCP fault-injection scenario
+title: "[Scenario]: Add <scenario-id> fault scenario"
+labels: ["good first issue", "scenario"]
+body:
+  - type: input
+    id: scenario
+    attributes:
+      label: Scenario ID
+      placeholder: e.g. partial-utf8-chunk, duplicate-tool-call-id, quota-exceeded-402
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected fault behavior
+      description: Describe the exact failure mode this scenario reproduces and how clients/agents should handle it.
+    validations:
+      required: true

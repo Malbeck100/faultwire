@@ -1,0 +1,63 @@
+{
+  "name": "faultwire",
+  "version": "0.1.0",
+  "description": "Deterministic fault-injection & chaos proxy for LLM HTTP/SSE APIs and MCP stdio servers — zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Malbeck100",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Malbeck100/faultwire.git"
+  },
+  "homepage": "https://github.com/Malbeck100/faultwire#readme",
+  "bugs": {
+    "url": "https://github.com/Malbeck100/faultwire/issues"
+  },
+  "keywords": [
+    "llm",
+    "mcp",
+    "model-context-protocol",
+    "anthropic",
+    "openai",
+    "gemini",
+    "ollama",
+    "chaos-engineering",
+    "fault-injection",
+    "sse",
+    "proxy",
+    "testing",
+    "ai-agents",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "faultwire": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node scripts/run-tests.mjs",
+    "new-provider": "node scripts/new-provider.mjs",
+    "new-scenario": "node scripts/new-scenario.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  }
+}

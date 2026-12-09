@@ -1,0 +1,26 @@
+name: New LLM Provider Adapter
+description: Request or claim a new LLM provider wire-format adapter
+title: "[Provider]: Add <Provider Name> adapter"
+labels: ["good first issue", "provider"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider name
+      placeholder: e.g. AWS Bedrock, OpenAI Responses API, Groq, Mistral, DeepSeek
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Official API error & streaming docs URL
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Error envelope & streaming format
+      description: HTTP status codes, JSON error format, streaming Content-Type (SSE / NDJSON / EventStream), and tool-call delta structure.
+    validations:
+      required: true
