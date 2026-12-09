@@ -16,6 +16,7 @@ export { openaiProvider } from "./providers/openai.js";
 export { auth401Scenario } from "./scenarios/auth-401.js";
 export { contextLength400Scenario } from "./scenarios/context-length-400.js";
 export { emptyResponseScenario } from "./scenarios/empty-response.js";
+export { http502HtmlGatewayScenario } from "./scenarios/http-502-html-gateway.js";
 export {
   BUILTIN_SCENARIOS,
   getScenario,
