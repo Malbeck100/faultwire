@@ -1,5 +1,6 @@
 import type { FaultScenario } from "../types.js";
 import { auth401Scenario } from "./auth-401.js";
+import { contentFilterStopScenario } from "./content-filter-stop.js";
 import { contextLength400Scenario } from "./context-length-400.js";
 import { emptyResponseScenario } from "./empty-response.js";
 import { http502HtmlGatewayScenario } from "./http-502-html-gateway.js";
@@ -23,6 +24,7 @@ export const BUILTIN_SCENARIOS: readonly FaultScenario[] = [
   slowTtftScenario,
   emptyResponseScenario,
   http502HtmlGatewayScenario,
+  contentFilterStopScenario,
 ];
 
 const registry = new Map<string, FaultScenario>();
