@@ -123,6 +123,7 @@ try {
 | `slow-ttft` | `latency`, `ttft` | Deterministic Time-To-First-Token delay (`--delay-ms`) |
 | `empty-response` | `empty` | HTTP `200 OK` with zero content blocks / empty choices |
 | `http-502-html-gateway` | `502`, `html-502`, `bad-gateway` | HTTP `502 Bad Gateway` with `text/html` error page instead of JSON |
+| `content-filter-stop` | `content-filter`, `safety-stop`, `refusal` | Streams 2–3 valid text chunks, then stops early with `content_filter` / `refusal` / `SAFETY` |
 
 ---
 
