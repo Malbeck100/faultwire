@@ -17,6 +17,7 @@ export { auth401Scenario } from "./scenarios/auth-401.js";
 export { contentFilterStopScenario } from "./scenarios/content-filter-stop.js";
 export { contextLength400Scenario } from "./scenarios/context-length-400.js";
 export { emptyResponseScenario } from "./scenarios/empty-response.js";
+export { hallucinatedToolNameScenario } from "./scenarios/hallucinated-tool-name.js";
 export { http502HtmlGatewayScenario } from "./scenarios/http-502-html-gateway.js";
 export {
   BUILTIN_SCENARIOS,
