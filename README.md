@@ -124,6 +124,14 @@ try {
 | `empty-response` | `empty` | HTTP `200 OK` with zero content blocks / empty choices |
 | `http-502-html-gateway` | `502`, `html-502`, `bad-gateway` | HTTP `502 Bad Gateway` with `text/html` error page instead of JSON |
 | `content-filter-stop` | `content-filter`, `safety-stop`, `refusal` | Streams 2–3 valid text chunks, then stops early with `content_filter` / `refusal` / `SAFETY` |
+| `partial-utf8-chunk` | — | Splits the bytes of `é`, `漢` and `😀` across HTTP writes without truncating the stream |
+
+Try `npx faultwire proxy --provider openai --scenario partial-utf8-chunk --offline`
+with a streaming client. The decoded text should be `Café 漢字 😀`. A replacement
+character (`�`) can mean that the client decoded each read independently. Writes
+are separated by 10 ms at each split. Increase `--chunk-delay-ms` if a client
+buffers them together. Network reads need not match writes. Non-streaming
+requests receive a normal mock response.
 
 ---
 
