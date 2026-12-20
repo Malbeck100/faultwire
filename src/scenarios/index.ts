@@ -5,6 +5,7 @@ import { contextLength400Scenario } from "./context-length-400.js";
 import { emptyResponseScenario } from "./empty-response.js";
 import { http502HtmlGatewayScenario } from "./http-502-html-gateway.js";
 import { overloaded529Scenario } from "./overloaded-529.js";
+import { partialUtf8ChunkScenario } from "./partial-utf8-chunk.js";
 import { rateLimit429Scenario } from "./rate-limit-429.js";
 import { slowTtftScenario } from "./slow-ttft.js";
 import { sseDropMidStreamScenario } from "./sse-drop-mid-stream.js";
@@ -25,6 +26,7 @@ export const BUILTIN_SCENARIOS: readonly FaultScenario[] = [
   emptyResponseScenario,
   http502HtmlGatewayScenario,
   contentFilterStopScenario,
+  partialUtf8ChunkScenario,
 ];
 
 const registry = new Map<string, FaultScenario>();

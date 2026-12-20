@@ -16,6 +16,8 @@ export interface HttpPayload {
 export interface StreamChunk {
   /** Raw bytes/text to write to the HTTP response stream */
   data: string;
+  /** Write the UTF-8 bytes in two parts, pausing between them. Offset is in bytes. */
+  split?: { atByte: number; delayMs: number };
   /** Optional delay in milliseconds before writing this chunk */
   delayMs?: number;
 }

@@ -64,7 +64,16 @@ async function writeStreamPlan(
       await sleep(chunk.delayMs);
     }
     if (res.writableEnded || res.destroyed) return;
-    res.write(chunk.data);
+    if (!chunk.split) {
+      res.write(chunk.data);
+      continue;
+    }
+    const bytes = Buffer.from(chunk.data);
+    const { atByte, delayMs } = chunk.split;
+    res.write(bytes.subarray(0, atByte));
+    if (delayMs > 0) await sleep(delayMs);
+    if (res.writableEnded || res.destroyed) return;
+    res.write(bytes.subarray(atByte));
   }
 
   if (plan.abruptClose) {
