@@ -354,7 +354,10 @@ async function cmdSmoke(args: string[]): Promise<number> {
         const res = await fetch(`${proxy.url}${endpointPath}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "demo-model", stream: scenario.id.includes("sse") || scenario.id.includes("tool") }),
+          body: JSON.stringify({
+            model: "demo-model",
+            stream: scenario.id.includes("sse") || scenario.id.includes("tool") || scenario.id === "partial-utf8-chunk",
+          }),
         });
         const text = await res.text();
         attempts.push({
