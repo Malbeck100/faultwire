@@ -12,6 +12,7 @@ export {
 } from "./providers/index.js";
 export { ollamaProvider } from "./providers/ollama.js";
 export { openaiProvider } from "./providers/openai.js";
+export { vertexAiProvider } from "./providers/vertex-ai.js";
 
 export { auth401Scenario } from "./scenarios/auth-401.js";
 export { contentFilterStopScenario } from "./scenarios/content-filter-stop.js";
