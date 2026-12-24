@@ -3,6 +3,7 @@ import { anthropicProvider } from "./anthropic.js";
 import { geminiProvider } from "./gemini.js";
 import { ollamaProvider } from "./ollama.js";
 import { openaiProvider } from "./openai.js";
+import { vertexAiProvider } from "./vertex-ai.js";
 
 /**
  * Built-in LLM provider adapters.
@@ -13,6 +14,7 @@ export const BUILTIN_PROVIDERS: readonly LlmProvider[] = [
   openaiProvider,
   geminiProvider,
   ollamaProvider,
+  vertexAiProvider,
 ];
 
 const registry = new Map<string, LlmProvider>();

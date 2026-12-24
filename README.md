@@ -108,6 +108,7 @@ try {
 | **Anthropic (Messages API)** | `anthropic`, `claude` | `ANTHROPIC_BASE_URL` | SSE (`event:` + `data:`) |
 | **OpenAI (Chat Completions)** | `openai`, `gpt`, `openai-chat` | `OPENAI_BASE_URL` | SSE (`data:` + `[DONE]`) |
 | **Google Gemini** | `gemini`, `google` | `GEMINI_API_BASE_URL` | SSE (`candidates`) |
+| **Google Cloud Vertex AI** | `vertex-ai`, `vertex`, `vertexai` | `VERTEX_API_BASE_URL` | SSE (`candidates`) |
 | **Ollama** | `ollama`, `local` | `OLLAMA_HOST` | NDJSON (`application/x-ndjson`) |
 
 ## Built-in HTTP/SSE Fault Scenarios
