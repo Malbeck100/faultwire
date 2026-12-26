@@ -6,6 +6,7 @@ import { emptyResponseScenario } from "./empty-response.js";
 import { http502HtmlGatewayScenario } from "./http-502-html-gateway.js";
 import { overloaded529Scenario } from "./overloaded-529.js";
 import { rateLimit429Scenario } from "./rate-limit-429.js";
+import { slowChunkDripScenario } from "./slow-chunk-drip.js";
 import { slowTtftScenario } from "./slow-ttft.js";
 import { sseDropMidStreamScenario } from "./sse-drop-mid-stream.js";
 import { truncatedToolJsonScenario } from "./truncated-tool-json.js";
@@ -21,6 +22,7 @@ export const BUILTIN_SCENARIOS: readonly FaultScenario[] = [
   auth401Scenario,
   sseDropMidStreamScenario,
   truncatedToolJsonScenario,
+  slowChunkDripScenario,
   slowTtftScenario,
   emptyResponseScenario,
   http502HtmlGatewayScenario,
