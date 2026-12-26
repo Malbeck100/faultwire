@@ -26,6 +26,7 @@ export {
 } from "./scenarios/index.js";
 export { overloaded529Scenario } from "./scenarios/overloaded-529.js";
 export { rateLimit429Scenario } from "./scenarios/rate-limit-429.js";
+export { slowChunkDripScenario } from "./scenarios/slow-chunk-drip.js";
 export { slowTtftScenario } from "./scenarios/slow-ttft.js";
 export { sseDropMidStreamScenario } from "./scenarios/sse-drop-mid-stream.js";
 export { truncatedToolJsonScenario } from "./scenarios/truncated-tool-json.js";

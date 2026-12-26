@@ -120,6 +120,7 @@ try {
 | `auth-401` | `401`, `auth` | Invalid/expired API key `401` error envelope |
 | `sse-drop-mid-stream` | `sse-drop`, `stream-drop` | Emits N real upstream SSE/NDJSON frames (or mock chunks in `--offline`), then abruptly kills TCP socket |
 | `truncated-tool-json` | `bad-tool-json`, `tool-truncation` | Streams half a tool-call JSON argument string that fails `JSON.parse` |
+| `slow-chunk-drip` | — | Send the first SSE or NDJSON chunk immediately, then one chunk every `--chunk-delay-ms` (default 500 ms). Non-streaming requests return a normal mock response. |
 | `slow-ttft` | `latency`, `ttft` | Deterministic Time-To-First-Token delay (`--delay-ms`) |
 | `empty-response` | `empty` | HTTP `200 OK` with zero content blocks / empty choices |
 | `http-502-html-gateway` | `502`, `html-502`, `bad-gateway` | HTTP `502 Bad Gateway` with `text/html` error page instead of JSON |
