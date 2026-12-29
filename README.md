@@ -108,7 +108,15 @@ try {
 | **Anthropic (Messages API)** | `anthropic`, `claude` | `ANTHROPIC_BASE_URL` | SSE (`event:` + `data:`) |
 | **OpenAI (Chat Completions)** | `openai`, `gpt`, `openai-chat` | `OPENAI_BASE_URL` | SSE (`data:` + `[DONE]`) |
 | **Google Gemini** | `gemini`, `google` | `GEMINI_API_BASE_URL` | SSE (`candidates`) |
+| **Groq** | `groq` | `GROQ_BASE_URL` | SSE (`data:` + `[DONE]`) |
 | **Ollama** | `ollama`, `local` | `OLLAMA_HOST` | NDJSON (`application/x-ndjson`) |
+
+To test [Groq rate limits](https://console.groq.com/docs/rate-limits) offline, run
+`npx faultwire proxy --provider groq --scenario 429 --fail-first 1 --offline`.
+Point the Groq SDK at the printed origin or append `/openai/v1` for an OpenAI client.
+The first response simulates exhausted tokens with requests still available.
+Quota values are synthetic. For a 400 tool validation fixture, use
+`groqProvider.buildError("tool_use_failed")` in a programmatic test.
 
 ## Built-in HTTP/SSE Fault Scenarios
 
