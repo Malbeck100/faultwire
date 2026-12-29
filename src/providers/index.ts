@@ -1,6 +1,7 @@
 import type { LlmProvider } from "../types.js";
 import { anthropicProvider } from "./anthropic.js";
 import { geminiProvider } from "./gemini.js";
+import { groqProvider } from "./groq.js";
 import { ollamaProvider } from "./ollama.js";
 import { openaiProvider } from "./openai.js";
 
@@ -12,6 +13,7 @@ export const BUILTIN_PROVIDERS: readonly LlmProvider[] = [
   anthropicProvider,
   openaiProvider,
   geminiProvider,
+  groqProvider,
   ollamaProvider,
 ];
 

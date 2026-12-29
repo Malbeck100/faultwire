@@ -326,6 +326,7 @@ export const contentFilterStopScenario: FaultScenario = {
     "Streams 2-3 valid text chunks, then terminates early with finish_reason 'content_filter' (OpenAI), stop_reason 'refusal' (Anthropic), or finishReason 'SAFETY' (Gemini).",
   execute(ctx) {
     switch (ctx.provider.id) {
+      case "groq":
       case "openai":
         return buildOpenAiContentFilter(ctx);
       case "anthropic":

@@ -10,6 +10,7 @@ export {
   listProviders,
   registerProvider,
 } from "./providers/index.js";
+export { groqProvider } from "./providers/groq.js";
 export { ollamaProvider } from "./providers/ollama.js";
 export { openaiProvider } from "./providers/openai.js";
 
